@@ -1,0 +1,41 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+
+plugin:
+  assetfeed_reviewer:
+    backend:
+      info:
+        name:
+          other: AssetFeed AI 检测
+        description:
+          other: 将新的问题和回答发送到 AssetFeed AI 检测服务，并把看起来由 AI 撰写的内容放入审核队列。
+      config:
+        api_key:
+          title:
+            other: API Key
+          label:
+            other: 输入你的 AssetFeed API key
+          description:
+            other: 你的 AssetFeed API key。
+        threshold:
+          title:
+            other: 阈值
+          label:
+            other: AI 撰写文本的占比，范围 0 到 1
+          description:
+            other: 占比达到该值或被判定为 AI 的内容将进入审核队列，默认 0.7。少于 50 个单词的内容和非英文内容不会被检测。
+      comment:
+        need_review: 内容疑似由 AI 撰写，需要批准。
