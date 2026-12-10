@@ -1,0 +1,41 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+
+plugin:
+  assetfeed_reviewer:
+    backend:
+      info:
+        name:
+          other: AssetFeed AI Detector
+        description:
+          other: Sends the text of new questions and answers to the AssetFeed AI detector and puts the ones that read as AI-written in the review queue.
+      config:
+        api_key:
+          title:
+            other: API Key
+          label:
+            other: Enter your AssetFeed API key
+          description:
+            other: Your AssetFeed API key. <a href="https://assetfeed.com/ai-detector" target="_blank">Get an API key.</a> The text of new questions and answers that is eligible for checking (English, at least 50 words, not comments) is sent to AssetFeed (api.assetfeed.com).
+        threshold:
+          title:
+            other: Threshold
+          label:
+            other: Share of AI-written text from 0 to 1
+          description:
+            other: Posts at or above this share, or judged AI, go to the review queue. Default 0.7. Comments, posts under 50 words and non-English posts are not checked.
+      comment:
+        need_review: Reads as AI-written, needs approval.

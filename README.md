@@ -82,6 +82,7 @@ Support for customizing the reviewer.
 
 - [x] [default](https://github.com/apache/answer-plugins/tree/main/reviewer-basic)
 - [x] [akismet](https://github.com/apache/answer-plugins/tree/main/reviewer-akismet)
+- [x] [AssetFeed AI Detector](https://github.com/apache/answer-plugins/tree/main/reviewer-assetfeed)
 
 ### Filter (coming soon)
 
