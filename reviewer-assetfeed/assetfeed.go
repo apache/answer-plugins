@@ -50,7 +50,7 @@ func plainText(s string) string {
 
 // httpClient does not follow redirects: a redirect would carry the API key to another host.
 var httpClient = &http.Client{
-	Timeout: 15 * time.Second,
+	Timeout: 3 * time.Second, // a slow detector must not hold up publishing
 	CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	},
@@ -62,21 +62,31 @@ type detectorResult struct {
 	Verdict    string  `json:"verdict"`
 }
 
-// shouldCheck is true for English texts of at least 50 words.
+var englishStopwords = map[string]bool{"the": true, "and": true, "of": true, "to": true, "a": true, "in": true,
+	"is": true, "that": true, "it": true, "for": true, "with": true, "you": true, "this": true, "are": true, "on": true}
+
+// shouldCheck is true for English texts of at least 50 words: almost all letters ASCII
+// and a share of common English words, so French, German or Spanish text is not sent.
 func shouldCheck(text string) bool {
-	if len(strings.Fields(text)) < minWords {
+	words := strings.Fields(text)
+	if len(words) < minWords {
 		return false
 	}
-	var letters, ascii int
+	var letters, ascii, stop int
 	for _, c := range text {
 		if unicode.IsLetter(c) {
 			letters++
-			if c < unicode.MaxASCII {
+			if c <= unicode.MaxASCII {
 				ascii++
 			}
 		}
 	}
-	return letters > 0 && float64(ascii)/float64(letters) >= 0.9
+	for _, w := range words {
+		if englishStopwords[strings.ToLower(strings.Trim(w, ".,;:!?\"'()[]"))] {
+			stop++
+		}
+	}
+	return letters > 0 && float64(ascii)/float64(letters) >= 0.98 && float64(stop)/float64(len(words)) >= 0.1
 }
 
 // isAIWritten reports whether the post should be held for review.
@@ -87,7 +97,7 @@ func isAIWritten(res *detectorResult, threshold float64) bool {
 	return res.AIFraction >= threshold || strings.EqualFold(res.Verdict, "AI")
 }
 
-func (r *Reviewer) RequestDetector(text string) (*detectorResult, error) {
+func (r *Reviewer) RequestDetector(text, apiKey string) (*detectorResult, error) {
 	url := checkURL
 	// Override for a local stub or a self-hosted proxy; plain http only for localhost.
 	if u := os.Getenv("ASSETFEED_DETECTOR_URL"); u != "" {
@@ -109,7 +119,7 @@ func (r *Reviewer) RequestDetector(text string) (*detectorResult, error) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", userAgent)
-	req.Header.Set("X-Api-Token", r.Config.APIKey)
+	req.Header.Set("X-Api-Token", apiKey)
 
 	resp, err := httpClient.Do(req)
 	if err != nil {

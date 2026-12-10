@@ -21,7 +21,7 @@ plugin:
         name:
           other: AssetFeed AI Detector
         description:
-          other: Sends new questions and answers to the AssetFeed AI detector and puts the ones that read as AI-written in the review queue.
+          other: Sends the text of new questions and answers to the AssetFeed AI detector and puts the ones that read as AI-written in the review queue.
       config:
         api_key:
           title:
@@ -29,13 +29,13 @@ plugin:
           label:
             other: Enter your AssetFeed API key
           description:
-            other: Your AssetFeed API key. <a href="https://assetfeed.com/ai-detector" target="_blank">Get an API key.</a>
+            other: Your AssetFeed API key. <a href="https://assetfeed.com/ai-detector" target="_blank">Get an API key.</a> The text of new questions and answers that is eligible for checking (English, at least 50 words, not comments) is sent to AssetFeed (api.assetfeed.com).
         threshold:
           title:
             other: Threshold
           label:
             other: Share of AI-written text from 0 to 1
           description:
-            other: Posts at or above this share, or judged AI, go to the review queue. Default 0.7. Posts under 50 words and non-English posts are not checked.
+            other: Posts at or above this share, or judged AI, go to the review queue. Default 0.7. Comments, posts under 50 words and non-English posts are not checked.
       comment:
         need_review: Reads as AI-written, needs approval.

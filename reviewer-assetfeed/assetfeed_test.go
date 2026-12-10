@@ -24,6 +24,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/apache/answer/plugin"
 )
@@ -46,7 +47,7 @@ func stub(t *testing.T, status int, body string) (*Reviewer, *int) {
 }
 
 func review(r *Reviewer, text string) *plugin.ReviewResult {
-	return r.Review(&plugin.ReviewContent{Content: text, Language: "en_US", Author: plugin.ReviewContentAuthor{Role: 1}})
+	return r.Review(&plugin.ReviewContent{ObjectType: "answer", Content: text, Language: "en_US", Author: plugin.ReviewContentAuthor{Role: 1}})
 }
 
 func TestReview(t *testing.T) {
@@ -65,6 +66,7 @@ func TestReview(t *testing.T) {
 		{"share over threshold", 200, `{"status":"ok","ai_fraction":0.75,"verdict":"HUMAN"}`, longEnglish, true, 1},
 		{"share under threshold", 200, `{"status":"ok","ai_fraction":0.69,"verdict":"MIXED"}`, longEnglish, false, 1},
 		{"short text skipped", 200, ai, "too short", false, 0},
+		{"french skipped", 200, ai, strings.Repeat("ceci est un texte français assez long pour la vérification des règles ", 8), false, 0},
 		{"non-English skipped", 200, ai, strings.Repeat("это русский текст для проверки ", 12), false, 0},
 		{"api error passes", 500, "oops", longEnglish, false, 1},
 		{"bad json passes", 200, "not json", longEnglish, false, 1},
@@ -87,6 +89,35 @@ func TestReview(t *testing.T) {
 	}
 }
 
+func TestCommentSkipped(t *testing.T) {
+	r, calls := stub(t, 200, `{"status":"ok","ai_fraction":1,"verdict":"AI"}`)
+	c := &plugin.ReviewContent{ObjectType: "comment", Content: longEnglish}
+	if !r.Review(c).Approved || *calls != 0 {
+		t.Fatal("comments must not be checked")
+	}
+}
+
+func TestTimeoutPublishes(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		select {
+		case <-req.Context().Done():
+		case <-time.After(2 * time.Second):
+		}
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("ASSETFEED_DETECTOR_URL", srv.URL)
+	old := httpClient.Timeout
+	httpClient.Timeout = 100 * time.Millisecond
+	t.Cleanup(func() { httpClient.Timeout = old })
+	start := time.Now()
+	if res := review(&Reviewer{Config: &ReviewerConfig{APIKey: "k"}}, longEnglish); !res.Approved {
+		t.Fatal("post must publish when the detector times out")
+	}
+	if time.Since(start) > time.Second {
+		t.Fatal("review did not time out")
+	}
+}
+
 func TestUnreachablePasses(t *testing.T) {
 	t.Setenv("ASSETFEED_DETECTOR_URL", "http://127.0.0.1:1")
 	if res := review(&Reviewer{Config: &ReviewerConfig{APIKey: "k"}}, longEnglish); !res.Approved {
@@ -101,7 +132,7 @@ func TestNoKeyAndAdminSkipped(t *testing.T) {
 		t.Fatal("no key must pass")
 	}
 	r.Config.APIKey = "k"
-	admin := &plugin.ReviewContent{Content: longEnglish, Author: plugin.ReviewContentAuthor{Role: 2}}
+	admin := &plugin.ReviewContent{ObjectType: "answer", Content: longEnglish, Author: plugin.ReviewContentAuthor{Role: 2}}
 	if !r.Review(admin).Approved || *calls != 0 {
 		t.Fatal("admin must not be checked")
 	}
@@ -110,11 +141,10 @@ func TestNoKeyAndAdminSkipped(t *testing.T) {
 func TestThreshold(t *testing.T) {
 	r := &Reviewer{Config: &ReviewerConfig{}}
 	_ = r.ConfigReceiver([]byte(`{"api_key":"secret","threshold":"0.8"}`))
-	if r.Config.APIKey != "secret" || r.threshold() != 0.8 {
+	if c := r.snapshot(); c.APIKey != "secret" || c.threshold() != 0.8 {
 		t.Fatalf("config not applied: %+v", r.Config)
 	}
-	r.Config.Threshold = "abc"
-	if r.threshold() != defaultThreshold {
+	if (ReviewerConfig{Threshold: "abc"}).threshold() != defaultThreshold {
 		t.Fatal("bad threshold must fall back")
 	}
 }

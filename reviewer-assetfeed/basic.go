@@ -24,6 +24,7 @@ import (
 	"encoding/json"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/apache/answer-plugins/reviewer-assetfeed/i18n"
 	"github.com/apache/answer-plugins/util"
@@ -36,6 +37,7 @@ import (
 var Info embed.FS
 
 type Reviewer struct {
+	mu     sync.RWMutex
 	Config *ReviewerConfig
 }
 
@@ -66,7 +68,13 @@ func (r *Reviewer) Info() plugin.Info {
 
 func (r *Reviewer) Review(content *plugin.ReviewContent) (result *plugin.ReviewResult) {
 	result = &plugin.ReviewResult{Approved: true}
-	if len(r.Config.APIKey) == 0 {
+	// Only questions and answers are checked, not comments.
+	if content.ObjectType != "question" && content.ObjectType != "answer" {
+		return result
+	}
+	// One config snapshot per review, so the API key and threshold always belong together.
+	cfg := r.snapshot()
+	if len(cfg.APIKey) == 0 {
 		return result
 	}
 	// If the author is admin or moderator, no need to review
@@ -78,13 +86,13 @@ func (r *Reviewer) Review(content *plugin.ReviewContent) (result *plugin.ReviewR
 		return result
 	}
 
-	res, err := r.RequestDetector(text)
+	res, err := r.RequestDetector(text, cfg.APIKey)
 	if err != nil {
 		// Never block posting because the detector is unavailable.
 		log.Errorf("request AssetFeed AI detector failed: %v", err)
 		return result
 	}
-	if !isAIWritten(res, r.threshold()) {
+	if !isAIWritten(res, cfg.threshold()) {
 		return result
 	}
 	return &plugin.ReviewResult{
@@ -95,6 +103,7 @@ func (r *Reviewer) Review(content *plugin.ReviewContent) (result *plugin.ReviewR
 }
 
 func (r *Reviewer) ConfigFields() []plugin.ConfigField {
+	cfg := r.snapshot()
 	return []plugin.ConfigField{
 		{
 			Name:        "api_key",
@@ -106,7 +115,7 @@ func (r *Reviewer) ConfigFields() []plugin.ConfigField {
 				InputType: plugin.InputTypePassword,
 				Label:     plugin.MakeTranslator(i18n.ConfigAPIKeyLabel),
 			},
-			Value: r.Config.APIKey,
+			Value: cfg.APIKey,
 		},
 		{
 			Name:        "threshold",
@@ -118,7 +127,7 @@ func (r *Reviewer) ConfigFields() []plugin.ConfigField {
 				InputType: plugin.InputTypeNumber,
 				Label:     plugin.MakeTranslator(i18n.ConfigThresholdLabel),
 			},
-			Value: r.Config.Threshold,
+			Value: cfg.Threshold,
 		},
 	}
 }
@@ -126,12 +135,24 @@ func (r *Reviewer) ConfigFields() []plugin.ConfigField {
 func (r *Reviewer) ConfigReceiver(config []byte) error {
 	c := &ReviewerConfig{}
 	_ = json.Unmarshal(config, c)
+	r.mu.Lock()
 	r.Config = c
+	r.mu.Unlock()
 	return nil
 }
 
-func (r *Reviewer) threshold() float64 {
-	t, err := strconv.ParseFloat(strings.TrimSpace(r.Config.Threshold), 64)
+// snapshot returns a copy of the current config.
+func (r *Reviewer) snapshot() ReviewerConfig {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	if r.Config == nil {
+		return ReviewerConfig{}
+	}
+	return *r.Config
+}
+
+func (c ReviewerConfig) threshold() float64 {
+	t, err := strconv.ParseFloat(strings.TrimSpace(c.Threshold), 64)
 	if err != nil || t <= 0 || t > 1 {
 		return defaultThreshold
 	}

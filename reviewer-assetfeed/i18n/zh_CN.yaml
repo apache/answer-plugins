@@ -29,13 +29,13 @@ plugin:
           label:
             other: 输入你的 AssetFeed API key
           description:
-            other: 你的 AssetFeed API key。
+            other: 你的 AssetFeed API key。符合检测条件的新问题和回答的文本（英文、至少 50 个单词，不含评论）会发送到 AssetFeed (api.assetfeed.com)。
         threshold:
           title:
             other: 阈值
           label:
             other: AI 撰写文本的占比，范围 0 到 1
           description:
-            other: 占比达到该值或被判定为 AI 的内容将进入审核队列，默认 0.7。少于 50 个单词的内容和非英文内容不会被检测。
+            other: 占比达到该值或被判定为 AI 的内容将进入审核队列，默认 0.7。评论、少于 50 个单词的内容和非英文内容不会被检测。
       comment:
         need_review: 内容疑似由 AI 撰写，需要批准。
