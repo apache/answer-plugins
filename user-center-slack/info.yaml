@@ -17,6 +17,6 @@
 
 slug_name: slack_user_center
 type: user_center
-version: 1.0.5
+version: 1.0.6
 author: AnanChen
 link: https://github.com/apache/answer-plugins/tree/main/user-center-slack

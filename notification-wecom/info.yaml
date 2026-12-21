@@ -17,6 +17,6 @@
 
 slug_name: wecom_notification
 type: notification
-version: 1.0.3
+version: 1.0.4
 author: lihui
 link: https://github.com/apache/answer-plugins/tree/main/notification-wecom
