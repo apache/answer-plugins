@@ -45,6 +45,7 @@
   },
   "dependencies": {
     "@stackoverflow/stacks": "^2.8.6",
-    "@stackoverflow/stacks-editor": "^0.15.3"
+    "@stackoverflow/stacks-editor": "^0.15.3",
+    "prosemirror-markdown": "1.13.2"
   }
 }

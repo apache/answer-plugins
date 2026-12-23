@@ -27,6 +27,10 @@ import packageJson from "./package.json";
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  resolve: {
+    // Stacks Editor 0.15 uses the atBlank() serializer method removed in 1.14.
+    dedupe: ["prosemirror-markdown"],
+  },
   plugins: [
     react(),
     ViteYaml(),

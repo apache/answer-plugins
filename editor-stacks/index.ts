@@ -25,6 +25,7 @@ export default {
   info: {
     type: info.type,
     slug_name: info.slug_name,
+    registrationMode: "singleton" as const,
   },
   component: Component,
   i18nConfig,
