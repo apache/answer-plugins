@@ -111,6 +111,11 @@
       "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-akismet"
     },
     {
+      "name": "AssetFeed AI Detector",
+      "desc": "AssetFeed AI Detector sends new questions and answers to the AssetFeed AI detector and puts the ones that read as AI-written in the review queue.",
+      "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-assetfeed"
+    },
+    {
       "name": "Baidu Anti-Spam",
       "desc": "Baidu Anti-Spam is used to check the content of posts and comments against the Baidu web service to see if they look like spam.",
       "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-baidu"
@@ -301,6 +306,11 @@
       "name": "Akismet 反垃圾",
       "desc": "Akismet 反垃圾用于检查帖子和评论内容，以确定它们是否像垃圾内容。",
       "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-akismet"
+    },
+    {
+      "name": "AssetFeed AI 检测",
+      "desc": "AssetFeed AI 检测将新的问题和回答发送到 AssetFeed AI 检测服务，并把看起来由 AI 撰写的内容放入审核队列。",
+      "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-assetfeed"
     },
     {
       "name": "百度反垃圾",
