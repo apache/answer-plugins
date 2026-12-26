@@ -121,6 +121,11 @@
       "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-basic"
     },
     {
+      "name": "VPNDetection",
+      "desc": "VPNDetection looks up the IP address each new post comes from, and puts posts sent through a VPN or Tor in the review queue.",
+      "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-vpndetection"
+    },
+    {
       "name": "Algolia Search",
       "desc": "Use Algolia as a search engine.",
       "link": "https://github.com/apache/answer-plugins/tree/main/search-algolia"
@@ -311,6 +316,11 @@
       "name": "基础审核插件",
       "desc": "基础的通用审核插件",
       "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-basic"
+    },
+    {
+      "name": "VPNDetection",
+      "desc": "VPNDetection 会查询每个新帖子的来源 IP 地址，并将通过 VPN 或 Tor 发布的内容放入审核队列。",
+      "link": "https://github.com/apache/answer-plugins/tree/main/reviewer-vpndetection"
     },
     {
       "name": "Algolia 搜索",
