@@ -30,7 +30,7 @@ plugin:
           label:
             other: Enter your VPNDetection API key
           description:
-            other: The IP address of each checked post is sent to api.vpndetection.io (<a href="https://vpndetection.io/terms?utm_source=github&utm_medium=referral&utm_campaign=integration-answer" target="_blank">terms</a>, <a href="https://vpndetection.io/privacy?utm_source=github&utm_medium=referral&utm_campaign=integration-answer" target="_blank">privacy</a>), the post itself is not. <a href="https://app.vpndetection.io/auth/signup?utm_source=github&utm_medium=referral&utm_campaign=integration-answer" target="_blank">Get a free API key.</a>
+            other: The IP address of each checked post is sent to api.vpndetection.io (<a href="https://vpndetection.io/terms" target="_blank">terms</a>, <a href="https://vpndetection.io/privacy" target="_blank">privacy</a>), the post itself is not. <a href="https://app.vpndetection.io/auth/signup" target="_blank">Get a free API key.</a>
         authors:
           title:
             other: Authors to check

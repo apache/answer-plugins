@@ -22,6 +22,7 @@ package vpndetection
 import (
 	"embed"
 	"encoding/json"
+	"fmt"
 	"sync"
 	"time"
 
@@ -174,7 +175,9 @@ func (r *Reviewer) ConfigFields() []plugin.ConfigField {
 
 func (r *Reviewer) ConfigReceiver(config []byte) error {
 	c := ReviewerConfig{}
-	_ = json.Unmarshal(config, &c)
+	if err := json.Unmarshal(config, &c); err != nil {
+		return fmt.Errorf("parse the VPNDetection reviewer config: %w", err)
+	}
 	if c.Authors != AuthorsAll {
 		c.Authors = AuthorsNew
 	}

@@ -22,6 +22,7 @@ package vpndetection
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -66,6 +67,11 @@ func (r *Reviewer) lookup(apiKey, ip string) (vpn, tor bool, err error) {
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
+		// A url.Error prints the URL, which holds the user's IP address.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			err = urlErr.Err
+		}
 		return false, false, err
 	}
 	defer resp.Body.Close()
@@ -74,7 +80,7 @@ func (r *Reviewer) lookup(apiKey, ip string) (vpn, tor bool, err error) {
 		return false, false, err
 	}
 	if resp.StatusCode != http.StatusOK {
-		return false, false, fmt.Errorf("status %d: %.200s", resp.StatusCode, body)
+		return false, false, fmt.Errorf("status %d", resp.StatusCode)
 	}
 
 	var a answer

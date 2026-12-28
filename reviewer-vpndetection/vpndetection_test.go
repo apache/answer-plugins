@@ -22,6 +22,7 @@ package vpndetection
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -130,5 +131,50 @@ func TestSlowLookupStillPublishes(t *testing.T) {
 	}
 	if waited := time.Since(start); waited > time.Second {
 		t.Fatalf("the post waited %s", waited)
+	}
+}
+
+func TestBrokenConfigKeepsTheOldOne(t *testing.T) {
+	r := newReviewer()
+	configure(t, r, `{"api_key":"k1","authors":"all","tor_only":true}`)
+	want := r.getConfig()
+
+	for _, broken := range []string{``, `{`, `{"api_key":"k2","tor_only":"yes"}`} {
+		if err := r.ConfigReceiver([]byte(broken)); err == nil {
+			t.Fatalf("no error for %q", broken)
+		}
+		if got := r.getConfig(); got != want {
+			t.Fatalf("%q changed the config to %+v", broken, got)
+		}
+	}
+}
+
+// The errors lookup returns are logged, so none may name the user's IP address or repeat the answer.
+func TestErrorsLeaveOutTheIPAddress(t *testing.T) {
+	const ip = "203.0.113.1"
+	refused := serve(t, func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, `{"error":"no lookups left for `+ip+`"}`, http.StatusTooManyRequests)
+	})
+	garbled := serve(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(ip + ` is not JSON`))
+	})
+	hangsUp := serve(t, func(http.ResponseWriter, *http.Request) {
+		panic(http.ErrAbortHandler)
+	})
+	unreachable := newReviewer()
+	unreachable.endpoint = "http://127.0.0.1:1/"
+
+	for name, r := range map[string]*Reviewer{
+		"refused": refused, "garbled": garbled, "hangs up": hangsUp, "unreachable": unreachable,
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, _, err := r.lookup("k1", ip)
+			if err == nil {
+				t.Fatal("no error")
+			}
+			if strings.Contains(err.Error(), ip) || strings.Contains(err.Error(), "lookups left") {
+				t.Fatalf("the error gives away too much: %v", err)
+			}
+		})
 	}
 }

@@ -30,7 +30,7 @@ plugin:
           label:
             other: 输入你的 VPNDetection API key
           description:
-            other: 被检查帖子的 IP 地址会发送到 api.vpndetection.io（<a href="https://vpndetection.io/terms?utm_source=github&utm_medium=referral&utm_campaign=integration-answer" target="_blank">条款</a>、<a href="https://vpndetection.io/privacy?utm_source=github&utm_medium=referral&utm_campaign=integration-answer" target="_blank">隐私政策</a>），帖子内容不会发送。<a href="https://app.vpndetection.io/auth/signup?utm_source=github&utm_medium=referral&utm_campaign=integration-answer" target="_blank">获取免费的 API key。</a>
+            other: 被检查帖子的 IP 地址会发送到 api.vpndetection.io（<a href="https://vpndetection.io/terms" target="_blank">条款</a>、<a href="https://vpndetection.io/privacy" target="_blank">隐私政策</a>），帖子内容不会发送。<a href="https://app.vpndetection.io/auth/signup" target="_blank">获取免费的 API key。</a>
         authors:
           title:
             other: 检查哪些作者
