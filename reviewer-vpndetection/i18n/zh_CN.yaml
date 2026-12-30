@@ -1,0 +1,48 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+plugin:
+  vpndetection_reviewer:
+    backend:
+      info:
+        name:
+          other: VPNDetection
+        description:
+          other: VPNDetection 会查询每个新帖子的来源 IP 地址，并将通过 VPN 或 Tor 发布的内容放入审核队列。
+      config:
+        api_key:
+          title:
+            other: API Key
+          label:
+            other: 输入你的 VPNDetection API key
+          description:
+            other: 被检查帖子的 IP 地址会发送到 api.vpndetection.io（<a href="https://vpndetection.io/terms" target="_blank">条款</a>、<a href="https://vpndetection.io/privacy" target="_blank">隐私政策</a>），帖子内容不会发送。<a href="https://app.vpndetection.io/auth/signup" target="_blank">获取免费的 API key。</a>
+        authors:
+          title:
+            other: 检查哪些作者
+          new:
+            other: 仅检查还没有通过审核的问题或回答的作者
+          all:
+            other: 除管理员和版主以外的所有人
+        tor_only:
+          title:
+            other: 仅检查 Tor
+          label:
+            other: 允许通过 VPN 发布的内容
+      comment:
+        vpn: 通过 VPN 发布。
+        tor: 通过 Tor 发布。
